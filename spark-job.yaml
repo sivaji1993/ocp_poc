@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mssql-poc-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: spark-processor
+        image: image-registry.openshift-image-registry.svc:5000/$(oc project -q)/spark-app:latest
+        env:
+          - name: DB_USER
+            valueFrom: { secretKeyRef: { name: mssql-db-creds, key: username } }
+          - name: DB_PASS
+            valueFrom: { secretKeyRef: { name: mssql-db-creds, key: password } }
+          - name: DB_SERVER
+            valueFrom: { secretKeyRef: { name: mssql-db-creds, key: server } }
+          - name: DB_NAME
+            valueFrom: { secretKeyRef: { name: mssql-db-creds, key: database } }
+          - name: DB_DRIVER
+            value: "ODBC Driver 17 for SQL Server"
+        command: ["/bin/bash", "-c"]
+        args:
+          - |
+            export PYTHONPATH=/opt/app-root/src
+            python3 /opt/app-root/src/main.py
+      restartPolicy: Never

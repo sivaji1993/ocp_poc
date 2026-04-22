@@ -1,0 +1,12 @@
+FROM registry.access.redhat.com/ubi8/python-39
+USER root
+RUN curl https://packages.microsoft.com/config/rhel/8/prod.repo > /etc/yum.repos.d/mssql-release.repo && \
+    ACCEPT_EULA=Y yum install -y msodbcsql17 unixODBC-devel java-11-openjdk-devel && \
+    yum clean all
+WORKDIR /opt/app-root/src
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY src/ /opt/app-root/src/
+ENV PYTHONPATH=/opt/app-root/src
+RUN chmod -R g=u /opt/app-root/src
+USER 1001
